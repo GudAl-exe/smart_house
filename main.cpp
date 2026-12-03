@@ -1,5 +1,6 @@
 ﻿#include <iostream>
 #include <string>
+#include <cstdint>
 #include "AutomationRule.hpp"
 #include "Controller.hpp"
 #include "Device.hpp"
