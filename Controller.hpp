@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <cstdint>
 #include "AutomationRule.hpp"
 #include "Device.hpp"
 class Controller
