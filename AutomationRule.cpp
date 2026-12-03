@@ -1,6 +1,7 @@
 #include "AutomationRule.hpp"
 #include "Controller.hpp"
 #include <iostream>
+#include <cstdint>
 
 AutomationRule::AutomationRule(std::string name, double maxpower)
 	: m_name { name }, 

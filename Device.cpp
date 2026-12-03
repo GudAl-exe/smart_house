@@ -1,5 +1,6 @@
 #include "Device.hpp"
 #include <iostream>
+#include <cstdint>
 
 Device::Device(std::string name, double power)
 	:m_name{ name },

@@ -1,6 +1,7 @@
 #include "Controller.hpp"
 #include "AutomationRule.hpp"
 #include <iostream>
+#include <cstdint>
 
 Controller::Controller(std::string name, double params)
 	: m_name(name),
