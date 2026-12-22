@@ -1,77 +1,54 @@
 ﻿#include <iostream>
-#include <string>
-#include <cstdint>
+#include <memory>
+#include <utility>
 #include "AutomationRule.hpp"
 #include "Controller.hpp"
 #include "Device.hpp"
+
 int main()
 {
-    std::cout << "====== Lab #2. Smart House ======\n";
+	std::cout << "====== Lab #3. Smart House (Smart Pointers) ======\n\n";
 
-    Device device{ "some device", 120.0 };
+	std::cout << "--- 1. std::unique_ptr ---\n";
+	{
+		auto uniqueCtrl = std::make_unique<Controller>("unique controller", 200.0);
+		std::cout << "uniqueCtrl valid before move: " << (uniqueCtrl != nullptr) << '\n';
 
-    Device* ptrdevice = new Device{ "other device", 50.0 };
+		auto movedCtrl = std::move(uniqueCtrl);
+		std::cout << "uniqueCtrl valid after move: " << (uniqueCtrl != nullptr) << '\n';
+		std::cout << "movedCtrl valid after move: " << (movedCtrl != nullptr) << '\n';
+	} 
 
-    {
-        Controller controller{ "some controller", 160.0 };
+	std::cout << "\n--- 2. std::shared_ptr & std::weak_ptr ---\n";
+	Controller mainController{ "some controller", 160.0 };
 
-        controller.AddDevice(device);
+	auto device1 = std::make_shared<Device>("some device", 120.0);
+	std::cout << "device1 use_count: " << device1.use_count() << '\n'; 
 
-        controller.AddDevice(*ptrdevice);
-        
-        controller.PrintAllDevices();
-        
-        controller.TurnOnDevice(device);
-        
-        controller.TurnOnDevice(*ptrdevice);
-        
-        controller.TurnOffDevice(device);
-        
-        controller.TurnOnDevice(*ptrdevice);
-        
-        controller.TurnOffDevice(*ptrdevice);
-        
-        controller.AddDevice(device);
-        
-        controller.RemoveDevice(device);
-        
-        controller.RemoveDevice(*ptrdevice);
-        
-        controller.TurnOnDevice(device);
-        
-        controller.PrintConfig();
-    }
+	mainController.AddDevice(device1);
+	std::cout << "device1 use_count after AddDevice: " << device1.use_count() << '\n'; 
 
-    Controller* ptrcontroller = new Controller{ "pointer controller", 100.0 };
-    
-    ptrcontroller->AddDevice(device);
-    
-    ptrcontroller->TurnOnDevice(device);
-    
-    ptrcontroller->TurnOffDevice(device);
-    
-    
-    ptrcontroller->RemoveDevice(device);
-    
-    delete(ptrcontroller);
-    
-    delete(ptrdevice);
-    
-    ptrcontroller = nullptr;
-    
-    ptrdevice = nullptr;
+	{
+		auto device1Copy = device1; 
+		std::cout << "device1 use_count inside block: " << device1.use_count() << '\n'; 
 
+		auto tempDevice = std::make_shared<Device>("other device", 50.0);
+		mainController.AddDevice(tempDevice);
+		mainController.TurnOnDevice(device1);
+		mainController.TurnOnDevice(tempDevice);
+		mainController.PrintAllDevices();
+	} 
 
-    Controller** doubleptrcontroller = new Controller*[2];
-    
-    doubleptrcontroller[0] = new Controller{ "new controller", 100.0 };
-    
-    doubleptrcontroller[1] = new Controller{ "new controller 2", 200.0 };
-    
-    for (int i = 0; i < 2; ++i)
-    {
-        delete doubleptrcontroller[i]; 
-    }
-    
-    delete[] doubleptrcontroller;
+	std::cout << "device1 use_count after block: " << device1.use_count() << '\n'; 
+	mainController.PrintAllDevices();
+
+	std::cout << "\n--- 3. Array of unique_ptr ---\n";
+	{
+		std::unique_ptr<Controller> controllers[2];
+		controllers[0] = std::make_unique<Controller>("array controller 1", 100.0);
+		controllers[1] = std::make_unique<Controller>("array controller 2", 200.0);
+	}
+
+	std::cout << "\n--- End of main ---\n";
+	return 0;
 }
